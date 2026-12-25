@@ -92,6 +92,36 @@ body {
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<script>
+// THE GAME FILE COMES IN PIECES (2026-12-25): GitHub Pages refuses files over 100 MB. build_web.mjs cuts index.pck
+// into parts (named by their content, so an old and a new part can never mix) and fills in the list here. When the engine
+// asks for index.pck it gets the parts one after the other, as if it were one file.
+(function () {
+	var parts = 'index.4302620b0d.pck,index.e58346b2bc.pck,index.10091ff73f.pck'.split(',');
+	var real = window.fetch;
+	window.fetch = function (url, init) {
+		var u = String(url && url.url ? url.url : url);
+		if (!/index\.pck(\?|$)/.test(u) || !/\.pck$/.test(parts[0])) return real.call(window, url, init);
+		return real.call(window, parts[0], init).then(function (first) {
+			if (!first.ok) return first;
+			var n = 0, reader = first.body.getReader();
+			return new Response(new ReadableStream({
+				pull: function step(c) {
+					return reader.read().then(function (r) {
+						if (!r.done) { c.enqueue(r.value); return; }
+						if (++n >= parts.length) { c.close(); return; }
+						return real.call(window, parts[n], init).then(function (next) {
+							if (!next.ok) throw new Error('could not download ' + parts[n]);
+							reader = next.body.getReader();
+							return step(c);
+						});
+					});
+				}
+			}), { status: 200, headers: { 'Content-Type': 'application/octet-stream' } });
+		});
+	};
+})();
+</script>
 <!-- HUNTED web version: extra bits for PHONES + TABLETS (answer 114, 2026-12-16).
      tools/build_web.mjs puts this into the page's <head> (the Web export preset's "head include").
      1. no zooming / scrolling / pull-to-refresh / text selection when you tap around
@@ -186,7 +216,7 @@ html, body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":98103004,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":103501184,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
