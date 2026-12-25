@@ -93,11 +93,18 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <script>
+// PHONES: draw at most 1.5 dots per point (an iPhone has 3 = four times the work for the phone, 2026-12-25)
+if ((navigator.maxTouchPoints || 0) > 0 && /Mobi|Android|iPhone|iPod/.test(navigator.userAgent)) {
+	var realRatio = window.devicePixelRatio || 1;
+	try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: function () { return Math.min(realRatio, 1.5); } }); } catch (e) {}
+}
+</script>
+<script>
 // THE GAME FILE COMES IN PIECES (2026-12-25): GitHub Pages refuses files over 100 MB. build_web.mjs cuts index.pck
 // into parts (named by their content, so an old and a new part can never mix) and fills in the list here. When the engine
 // asks for index.pck it gets the parts one after the other, as if it were one file.
 (function () {
-	var parts = 'index.4302620b0d.pck,index.e58346b2bc.pck,index.10091ff73f.pck'.split(',');
+	var parts = 'index.c52c640e99.pck,index.6e7797d1e5.pck,index.0721889718.pck'.split(',');
 	var real = window.fetch;
 	window.fetch = function (url, init) {
 		var u = String(url && url.url ? url.url : url);
@@ -216,7 +223,7 @@ html, body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":103501184,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":103509868,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
